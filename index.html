@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Меню</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root {
+  --fb-bg: #ffffff; --fb-text: #1b1b1d; --fb-hint: #7a7a80; --fb-card: #f3f3f6; --fb-btn: #1f7a4d; --fb-btn-text: #ffffff;
+  --bg: var(--tg-theme-bg-color, var(--fb-bg));
+  --text: var(--tg-theme-text-color, var(--fb-text));
+  --hint: var(--tg-theme-hint-color, var(--fb-hint));
+  --card: var(--tg-theme-secondary-bg-color, var(--fb-card));
+  --btn: var(--tg-theme-button-color, var(--fb-btn));
+  --btn-text: var(--tg-theme-button-text-color, var(--fb-btn-text));
+  --line: rgba(127, 127, 135, .25);
+  --bad: #d4382c;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --fb-bg: #16171a; --fb-text: #f2f2f4; --fb-hint: #9a9aa2; --fb-card: #202126; --fb-btn: #2e9e68; }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.35 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+body.lock { overflow: hidden; }
+
+header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+header h1 { margin: 0; padding: 14px 16px 6px; font-size: 20px; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 6px 16px 12px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; padding: 7px 14px; border-radius: 999px; background: var(--card); font-size: 14px; white-space: nowrap; }
+.chip.on { background: var(--btn); color: var(--btn-text); }
+
+main { padding-bottom: 110px; }
+.cat { scroll-margin-top: 104px; }
+.cat h2 { margin: 0; padding: 22px 16px 8px; font-size: 18px; }
+.row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+.row .nm { flex: 1; min-width: 0; }
+.row .nm small { display: block; margin-top: 2px; color: var(--hint); font-size: 13px; }
+.row .pr { flex: none; font-variant-numeric: tabular-nums; }
+.row.off { opacity: .5; cursor: default; }
+.badge { flex: none; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--btn); color: var(--btn-text); font-size: 13px; text-align: center; }
+.plus { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--card); font-size: 22px; line-height: 34px; text-align: center; }
+.foot { padding: 24px 16px; color: var(--hint); font-size: 13px; }
+
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+.bar[hidden] { display: none; }
+.primary { display: block; width: 100%; padding: 14px 16px; border-radius: 14px; background: var(--btn); color: var(--btn-text); font-weight: 600; text-align: center; }
+.primary[disabled] { opacity: .45; cursor: default; }
+.ghost { padding: 10px 12px; color: var(--hint); }
+
+.layer { position: fixed; inset: 0; z-index: 10; background: rgba(0, 0, 0, .45); display: flex; flex-direction: column; justify-content: flex-end; }
+.layer[hidden] { display: none; }
+.panel { display: flex; flex-direction: column; max-height: 92vh; background: var(--bg); border-radius: 18px 18px 0 0; }
+.panel.full { height: 92vh; }
+.phead { display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 8px; }
+.phead h3 { flex: 1; margin: 0; font-size: 19px; }
+.close { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--card); font-size: 20px; line-height: 32px; text-align: center; }
+.pbody { flex: 1; overflow-y: auto; padding: 0 16px 12px; overscroll-behavior: contain; }
+.pfoot { display: flex; align-items: center; gap: 12px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.pfoot .primary { flex: 1; }
+
+.grp { margin-top: 16px; }
+.grp h3 { margin: 0 0 6px; font-size: 15px; color: var(--hint); font-weight: 600; }
+.opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; margin-bottom: 6px; border-radius: 12px; background: var(--card); border: 2px solid transparent; }
+.opt.on { border-color: var(--btn); }
+.opt.off { opacity: .45; cursor: default; }
+.opt .dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--hint); }
+.opt.on .dot { border: 6px solid var(--btn); }
+.opt.check .dot { border-radius: 6px; }
+.opt.check.on .dot { border-radius: 6px; background: var(--btn); border-color: var(--btn); }
+.opt .nm { flex: 1; min-width: 0; }
+.opt .nm small { display: block; color: var(--hint); font-size: 12px; }
+.opt .pr { flex: none; color: var(--hint); font-size: 14px; }
+.stepper { flex: none; display: flex; align-items: center; gap: 4px; }
+.stepper button { width: 34px; height: 34px; border-radius: 50%; background: var(--bg); text-align: center; font-size: 20px; line-height: 34px; }
+.stepper button[disabled] { opacity: .35; cursor: default; }
+.stepper b { min-width: 24px; text-align: center; font-variant-numeric: tabular-nums; }
+.note { display: block; width: 100%; margin-top: 8px; padding: 11px 12px; border-radius: 12px; border: 2px solid transparent; background: var(--card); color: var(--text); font: inherit; resize: none; }
+.note:focus { outline: none; border-color: var(--btn); }
+
+.line { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.line .top { display: flex; gap: 12px; }
+.line .top .nm { flex: 1; font-weight: 600; }
+.line .meta { margin-top: 3px; color: var(--hint); font-size: 14px; }
+.line .bad { margin-top: 3px; color: var(--bad); font-size: 14px; }
+.line .acts { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.line .acts .link { color: var(--hint); font-size: 14px; text-decoration: underline; }
+.total { display: flex; justify-content: space-between; padding: 14px 0 4px; font-weight: 600; }
+.hint { color: var(--hint); font-size: 13px; padding-bottom: 8px; }
+.toast { position: fixed; left: 16px; right: 16px; bottom: 90px; z-index: 20; padding: 12px 14px; border-radius: 12px; background: #222; color: #fff; font-size: 14px; }
+.toast[hidden] { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Меню</h1>
+  <nav class="chips" id="chips"></nav>
+</header>
+<main id="list"></main>
+<div class="foot">Ми незалежний сервіс доставки й не є частиною McDonald's. Ціни в меню збігаються з цінами в ресторані, доставка й сервісний збір додаються в чаті.</div>
+
+<div class="bar" id="bar" hidden><button class="primary" id="barBtn"></button></div>
+
+<div class="layer" id="sheet" hidden>
+  <div class="panel">
+    <div class="phead"><h3 id="sTitle"></h3><button class="close" id="sClose" aria-label="Закрити">×</button></div>
+    <div class="pbody" id="sBody"></div>
+    <div class="pfoot">
+      <div class="stepper"><button id="qMinus" aria-label="Менше">−</button><b id="qVal">1</b><button id="qPlus" aria-label="Більше">+</button></div>
+      <button class="primary" id="sAdd"></button>
+    </div>
+  </div>
+</div>
+
+<div class="layer" id="cartLayer" hidden>
+  <div class="panel full">
+    <div class="phead"><h3>Кошик</h3><button class="close" id="cClose" aria-label="Закрити">×</button></div>
+    <div class="pbody" id="cBody"></div>
+    <div class="pfoot"><button class="ghost" id="cClear">Очистити</button><button class="primary" id="cSend"></button></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const DATA = {"categories":[{"id":"e1aff244","name":"Бургери"},{"id":"93cc6473","name":"МакМеню"},{"id":"a9ff9bb1","name":"НайсПрайс комбо"},{"id":"8a88399d","name":"Курка та снеки"},{"id":"f3701777","name":"Роли та салати"},{"id":"5d351ff6","name":"Картопля"},{"id":"97146d5d","name":"Соуси"},{"id":"bdb5e282","name":"Холодні напої"},{"id":"fa94cf11","name":"Кава та гарячі напої"},{"id":"cda3df59","name":"Десерти"},{"id":"f04b4147","name":"Хеппі Міл"},{"id":"326a50c0","name":"Інше"}],"items":[{"i":"ddfc906b","n":"Біг Мак","p":163,"c":"e1aff244","a":true,"g":[]},{"i":"60f02a7a","n":"Біг Арч","p":331,"c":"e1aff244","a":true,"g":[]},{"i":"5bb379a1","n":"Біг Тейсті Сингл","p":221,"c":"e1aff244","a":true,"g":[]},{"i":"89924eb4","n":"Дабл Біг Тейсті","p":323,"c":"e1aff244","a":true,"g":[]},{"i":"21d38ad7","n":"Роял Чізбургер","p":188,"c":"e1aff244","a":true,"g":[]},{"i":"e8be9239","n":"Дабл Роял Чізбургер","p":291,"c":"e1aff244","a":true,"g":[]},{"i":"6bc2f29e","n":"Чізбургер","p":83,"c":"e1aff244","a":true,"g":[]},{"i":"23385a14","n":"Дабл Чізбургер","p":139,"c":"e1aff244","a":true,"g":[]},{"i":"a3e0bc71","n":"Чізбургер з беконом","p":104,"c":"e1aff244","a":true,"g":[]},{"i":"27babb9a","n":"Гамбургер","p":72,"c":"e1aff244","a":true,"g":[]},{"i":"e11c741a","n":"Тейсті Джуніор","p":113,"c":"e1aff244","a":true,"g":[]},{"i":"a7b5867e","n":"МакЧікен","p":139,"c":"e1aff244","a":true,"g":[]},{"i":"4c637b39","n":"Чікен Джуніор","p":79,"c":"e1aff244","a":true,"g":[]},{"i":"303d3ed4","n":"МакКріспі Кремі Барбекю","p":188,"c":"e1aff244","a":true,"g":[]},{"i":"56a1e5a1","n":"МакКріспі Кремі Барбекю Делюкс","p":229,"c":"e1aff244","a":true,"g":[]},{"i":"4bfaf7bc","n":"Чизі Біф Джуніор","p":131,"c":"e1aff244","a":true,"g":[]},{"i":"f2a8665b","n":"Чизі Чикен Джуніор","p":131,"c":"e1aff244","a":true,"g":[]},{"i":"04682fe3","n":"Чизі Чиз із яловичиною та смаженим едамом","p":310,"c":"e1aff244","a":true,"g":[]},{"i":"841964e7","n":"Чизі Чиз із куркою та смаженим едамом","p":310,"c":"e1aff244","a":true,"g":[]},{"i":"b77e110f","n":"Філе-о-Фіш","p":137,"c":"e1aff244","a":false,"g":[]},{"i":"d53dfbd8","n":"Філе-о-Фіш Делюкс","p":158,"c":"e1aff244","a":false,"g":[]},{"i":"cd370f6e","n":"Тост із сиром","p":44,"c":"e1aff244","a":true,"g":[]},{"i":"4cebe585","n":"Біг Мак Меню","p":281,"c":"93cc6473","a":true,"g":["side","drink"]},{"i":"bc9dfada","n":"Біг Арч Меню","p":429,"c":"93cc6473","a":true,"g":["side","drink"]},{"i":"e6733f50","n":"Біг Тейсті Сингл Меню","p":328,"c":"93cc6473","a":true,"g":["side","drink"]},{"i":"9dc34382","n":"Дабл Біг Тейсті Меню","p":428,"c":"93cc6473","a":true,"g":["side","drink"]},{"i":"5dc6e3ea","n":"Роял Чізбургер Меню","p":301,"c":"93cc6473","a":true,"g":["side","drink"]},{"i":"45d92f9f","n":"Дабл Роял Чізбургер Меню","p":398,"c":"93cc6473","a":true,"g":["side","drink"]},{"i":"b9883127","n":"Дабл Чізбургер Меню","p":251,"c":"93cc6473","a":true,"g":["side","drink"]},{"i":"b817af2b","n":"МакЧікен Меню","p":251,"c":"93cc6473","a":true,"g":["side","drink"]},{"i":"0921b40c","n":"МакКріспі Кремі Барбекю Меню","p":292,"c":"93cc6473","a":true,"g":["side","drink"]},{"i":"0ebcb0e1","n":"МакКріспі Кремі Барбекю Делюкс Меню","p":324,"c":"93cc6473","a":true,"g":["side","drink"]},{"i":"1a04e7da","n":"Чизі Чиз із яловичиною та смаженим едамом Меню","p":415,"c":"93cc6473","a":true,"g":["side","drink"]},{"i":"2e833984","n":"Чизі Чиз із куркою та смаженим едамом Меню","p":415,"c":"93cc6473","a":true,"g":["side","drink"]},{"i":"9c823bca","n":"Чікен МакНагетс 6 шт Меню","p":229,"c":"93cc6473","a":true,"g":["side","drink"]},{"i":"ab4dee9c","n":"Чікен МакНагетс 9 шт Меню","p":277,"c":"93cc6473","a":true,"g":["side","drink"]},{"i":"f67c7ffd","n":"Чікен Рол Меню","p":273,"c":"93cc6473","a":true,"g":["side","drink"]},{"i":"5f4da616","n":"Кремі Барбекю Чікен Рол Меню","p":273,"c":"93cc6473","a":true,"g":["side","drink"]},{"i":"befbebb3","n":"Філе-о-Фіш Меню","p":249,"c":"93cc6473","a":false,"g":["side","drink"]},{"i":"5a224c5f","n":"Філе-о-Фіш Делюкс Меню","p":270,"c":"93cc6473","a":false,"g":["side","drink"]},{"i":"d7eeb741","n":"Фіш Рол Меню","p":273,"c":"93cc6473","a":false,"g":["side","drink"]},{"i":"368257c8","n":"НайсПрайс Комбо 2 Чізбургер","p":89,"c":"a9ff9bb1","a":true,"g":[]},{"i":"05b5c26e","n":"НайсПрайс Комбо 2 Гамбургер","p":89,"c":"a9ff9bb1","a":true,"g":[]},{"i":"57491525","n":"НайсПрайс Комбо 2 Чікен Джуніор","p":89,"c":"a9ff9bb1","a":true,"g":[]},{"i":"b5d2a1ec","n":"НайсПрайс Комбо 2 Чікен МакНагетс 4 шт","p":89,"c":"a9ff9bb1","a":true,"g":[]},{"i":"286fd389","n":"НайсПрайс Комбо 2 Снек Рол","p":99,"c":"a9ff9bb1","a":true,"g":[]},{"i":"70945c44","n":"НайсПрайс Комбо 3 Чізбургер","p":119,"c":"a9ff9bb1","a":true,"g":[]},{"i":"816db518","n":"НайсПрайс Комбо 3 Гамбургер","p":119,"c":"a9ff9bb1","a":true,"g":[]},{"i":"78036390","n":"НайсПрайс Комбо 3 Чікен Джуніор","p":119,"c":"a9ff9bb1","a":true,"g":[]},{"i":"6977ae21","n":"НайсПрайс Комбо 3 Чікен МакНагетс 4 шт","p":119,"c":"a9ff9bb1","a":true,"g":[]},{"i":"a5838086","n":"Чікен МакНагетс 4 шт","p":72,"c":"8a88399d","a":true,"g":[]},{"i":"76c506f9","n":"Чікен МакНагетс 6 шт","p":118,"c":"8a88399d","a":true,"g":[]},{"i":"dccea4e2","n":"Чікен МакНагетс 9 шт","p":170,"c":"8a88399d","a":true,"g":[]},{"i":"e01a1d02","n":"Чікен МакНагетс 20 шт","p":362,"c":"8a88399d","a":true,"g":[]},{"i":"a601c74f","n":"Курячі стріпси 3 шт","p":113,"c":"8a88399d","a":true,"g":[]},{"i":"ba10694e","n":"Курячі стріпси 6 шт","p":205,"c":"8a88399d","a":true,"g":[]},{"i":"3264be95","n":"Курячі стріпси 12 шт","p":352,"c":"8a88399d","a":true,"g":[]},{"i":"c640ff16","n":"Сир Камамбер 3 шт","p":131,"c":"8a88399d","a":true,"g":[]},{"i":"ae6b0831","n":"Чікен Рол","p":165,"c":"f3701777","a":true,"g":[]},{"i":"fa13fef2","n":"Кремі Барбекю Чікен Рол","p":165,"c":"f3701777","a":true,"g":[]},{"i":"f3d12b8d","n":"Фіш Рол","p":165,"c":"f3701777","a":false,"g":[]},{"i":"aef2835c","n":"Снек Рол","p":89,"c":"f3701777","a":true,"g":[]},{"i":"d6921053","n":"Мікс салат із овочами","p":163,"c":"f3701777","a":false,"g":[]},{"i":"b0a806c5","n":"Біг Чікен салат","p":247,"c":"f3701777","a":false,"g":[]},{"i":"edbbe7ae","n":"Картопля Фрі мала","p":55,"c":"5d351ff6","a":true,"g":[]},{"i":"bfd4b419","n":"Картопля Фрі середня","p":79,"c":"5d351ff6","a":true,"g":[]},{"i":"f722ac58","n":"Картопля Фрі велика","p":97,"c":"5d351ff6","a":true,"g":[]},{"i":"6c8c8669","n":"Картопляні Діпи","p":116,"c":"5d351ff6","a":true,"g":[]},{"i":"cb1256eb","n":"Картопля Фрі з сирним соусом та беконом","p":142,"c":"5d351ff6","a":true,"g":[]},{"i":"b65e7af3","n":"МакШейкер Фрі за смаком Піци","p":104,"c":"5d351ff6","a":true,"g":[]},{"i":"ceba4a89","n":"МакШейкер Фрі зі смаком Рамен","p":102,"c":"5d351ff6","a":true,"g":[]},{"i":"e0e39912","n":"МакШейкер Фрі зі смаком Сиру та Трюфеля","p":102,"c":"5d351ff6","a":true,"g":[]},{"i":"b42b574c","n":"Соус сирний","p":24,"c":"97146d5d","a":true,"g":[]},{"i":"9d89246e","n":"Соус кисло-солодкий","p":24,"c":"97146d5d","a":true,"g":[]},{"i":"a70b0163","n":"Соус Барбекю","p":24,"c":"97146d5d","a":true,"g":[]},{"i":"d7c2548a","n":"Соус Кетчуп","p":24,"c":"97146d5d","a":true,"g":[]},{"i":"b24a58dc","n":"Соус Майонез","p":24,"c":"97146d5d","a":true,"g":[]},{"i":"8982ef87","n":"Соус Карі","p":24,"c":"97146d5d","a":false,"g":[]},{"i":"ce72440a","n":"Соус Гірчичний","p":24,"c":"97146d5d","a":true,"g":[]},{"i":"b81d7c07","n":"Соус Журавлиновий","p":24,"c":"97146d5d","a":true,"g":[]},{"i":"494a78e0","n":"Соус Хабанеро","p":35,"c":"97146d5d","a":true,"g":[]},{"i":"668e6b16","n":"Соус із сиром Дорблю","p":35,"c":"97146d5d","a":true,"g":[]},{"i":"1135e97d","n":"Сирний діп","p":121,"c":"97146d5d","a":true,"g":[]},{"i":"ff652cc6","n":"Мед","p":20,"c":"97146d5d","a":true,"g":[]},{"i":"4bf9d0bb","n":"Кока-Кола мала 250 мл","p":48,"c":"bdb5e282","a":true,"g":["cold_size","ice","straw"]},{"i":"841d1809","n":"Кока-Кола Зеро мала 250 мл","p":48,"c":"bdb5e282","a":false,"g":["cold_size","ice","straw"]},{"i":"4fed7ef9","n":"Фанта мала 250 мл","p":48,"c":"bdb5e282","a":false,"g":["cold_size","ice","straw"]},{"i":"fba988e8","n":"Спрайт малий 250 мл","p":48,"c":"bdb5e282","a":false,"g":["cold_size","ice","straw"]},{"i":"9595d792","n":"Апельсиновий сік малий 300 мл","p":83,"c":"bdb5e282","a":true,"g":[]},{"i":"b3b5d265","n":"Сік яблучний 200 мл","p":47,"c":"bdb5e282","a":true,"g":[]},{"i":"20738358","n":"Сік яблучно-грушевий 200 мл","p":47,"c":"bdb5e282","a":false,"g":[]},{"i":"9458373e","n":"Вода газована мала 250 мл","p":26,"c":"bdb5e282","a":true,"g":[]},{"i":"09222717","n":"Вода негазована мала 250 мл","p":26,"c":"bdb5e282","a":true,"g":[]},{"i":"0e03f4d7","n":"Капучино мале 175 мл","p":60,"c":"fa94cf11","a":true,"g":["sugar","syr_hazel","syr_caramel","syr_brownie","cinnamon"]},{"i":"9f4935f4","n":"Капучино велике 245 мл","p":84,"c":"fa94cf11","a":true,"g":["sugar","syr_hazel","syr_caramel","syr_brownie","cinnamon"]},{"i":"84f30e19","n":"Капучино смажене маршмелоу 265 мл","p":91,"c":"fa94cf11","a":false,"g":["sugar","syr_hazel","syr_caramel","syr_brownie","cinnamon"]},{"i":"cbaef6ca","n":"Лате мале 195 мл","p":60,"c":"fa94cf11","a":true,"g":["sugar","syr_hazel","syr_caramel","syr_brownie","cinnamon"]},{"i":"c7960ae8","n":"Лате велике 295 мл","p":84,"c":"fa94cf11","a":true,"g":["sugar","syr_hazel","syr_caramel","syr_brownie","cinnamon"]},{"i":"81428fc0","n":"Лате смажене маршмелоу 300 мл","p":91,"c":"fa94cf11","a":false,"g":["sugar","syr_hazel","syr_caramel","syr_brownie","cinnamon"]},{"i":"8f8e3055","n":"Американо з молоком мале 175 мл","p":60,"c":"fa94cf11","a":true,"g":["sugar","syr_hazel","syr_caramel","syr_brownie","cinnamon"]},{"i":"b43c0854","n":"Американо з молоком велике 275 мл","p":84,"c":"fa94cf11","a":true,"g":["sugar","syr_hazel","syr_caramel","syr_brownie","cinnamon"]},{"i":"76c817e3","n":"Флет Вайт 155 мл","p":82,"c":"fa94cf11","a":true,"g":["sugar","syr_hazel","syr_caramel","syr_brownie","cinnamon"]},{"i":"f08d95cd","n":"Мокко 295 мл","p":93,"c":"fa94cf11","a":true,"g":["sugar","syr_hazel","syr_caramel","syr_brownie","cinnamon"]},{"i":"751557f1","n":"Еспресо 40 мл","p":48,"c":"fa94cf11","a":true,"g":["sugar","syr_hazel","syr_caramel","syr_brownie","cinnamon"]},{"i":"6d05ffc8","n":"Подвійне Еспресо 60 мл","p":56,"c":"fa94cf11","a":true,"g":["sugar","syr_hazel","syr_caramel","syr_brownie","cinnamon"]},{"i":"c3b7a368","n":"Американо мале 150 мл","p":56,"c":"fa94cf11","a":true,"g":["sugar","syr_hazel","syr_caramel","syr_brownie","cinnamon"]},{"i":"8c7d45d9","n":"Американо велике 230 мл","p":74,"c":"fa94cf11","a":true,"g":["sugar","syr_hazel","syr_caramel","syr_brownie","cinnamon"]},{"i":"8f290837","n":"Какао мале 210 мл","p":60,"c":"fa94cf11","a":true,"g":[]},{"i":"4adf2deb","n":"Чай чорний 300 мл","p":47,"c":"fa94cf11","a":true,"g":["sugar6","honey"]},{"i":"6edc75f6","n":"Чай зелений з цитрусовими 300 мл","p":47,"c":"fa94cf11","a":true,"g":["sugar6","honey"]},{"i":"fb6ecf0f","n":"МакФлурі Попкорн-Карамель","p":112,"c":"cda3df59","a":true,"g":[]},{"i":"e80597e4","n":"МакФлурі Кіт Кат Карамель","p":104,"c":"cda3df59","a":true,"g":[]},{"i":"8e324a78","n":"МакФлурі Кіт Кат Шоколад","p":104,"c":"cda3df59","a":true,"g":[]},{"i":"09b5c258","n":"МакФлурі Кіт Кат Полуниця","p":104,"c":"cda3df59","a":true,"g":[]},{"i":"03d8c88b","n":"МакСанді Карамель","p":90,"c":"cda3df59","a":false,"g":[]},{"i":"b33394e7","n":"МакСанді Шоколад","p":90,"c":"cda3df59","a":false,"g":[]},{"i":"46c8a18c","n":"МакСанді Полуниця","p":90,"c":"cda3df59","a":false,"g":[]},{"i":"f2fe9cbe","n":"Морозиво Ріжок","p":63,"c":"cda3df59","a":false,"g":[]},{"i":"5a98cdf6","n":"Grimace Шейк","p":114,"c":"cda3df59","a":false,"g":[]},{"i":"20a579c4","n":"МакШейк Шоколад 450 мл","p":104,"c":"cda3df59","a":false,"g":[]},{"i":"45b55969","n":"МакШейк Полуниця 450 мл","p":104,"c":"cda3df59","a":false,"g":[]},{"i":"5093d012","n":"МакШейк Ваніль 450 мл","p":104,"c":"cda3df59","a":false,"g":[]},{"i":"8b12b0d4","n":"МакПиріг вишневий","p":62,"c":"cda3df59","a":true,"g":[]},{"i":"a3dfb724","n":"МакПиріг Яблучний","p":58,"c":"cda3df59","a":false,"g":[]},{"i":"a4cf7e40","n":"Шалено-ягідний МакПопс","p":47,"c":"cda3df59","a":true,"g":[]},{"i":"9f4487e1","n":"Дубайський шоколадний МакПопс","p":47,"c":"cda3df59","a":false,"g":[]},{"i":"0287e3a6","n":"Мафін Крем-Солона карамель","p":75,"c":"cda3df59","a":true,"g":[]},{"i":"df578652","n":"Круасан з какао-кремом","p":62,"c":"cda3df59","a":false,"g":[]},{"i":"774a88b7","n":"Круасан мигдалевий","p":62,"c":"cda3df59","a":false,"g":[]},{"i":"6790331b","n":"Хеппі Міл Чізбургер","p":196,"c":"f04b4147","a":true,"g":["hm_drink","gift"]},{"i":"55897b0d","n":"Хеппі Міл Гамбургер","p":196,"c":"f04b4147","a":true,"g":["hm_drink","gift"]},{"i":"699c13af","n":"Хеппі Міл МакНагетс 4 шт","p":196,"c":"f04b4147","a":true,"g":["hm_drink","gift"]},{"i":"30cd8352","n":"Іграшки без Хеппі Міл","p":95,"c":"f04b4147","a":true,"g":["toy"]},{"i":"b19b848f","n":"Книга без Хеппі Міл","p":95,"c":"f04b4147","a":true,"g":["book"]},{"i":"22dca823","n":"Пакет паперовий з ручками","p":20,"c":"326a50c0","a":true,"g":[]},{"i":"1e6cbfe1","n":"Вівсяна каша","p":42,"c":"326a50c0","a":true,"g":[]}],"groups":{"side":{"title":"Картопля або салат","kind":"one","required":true,"choices":[{"id":"fries","name":"Картопля Фрі велика","price":0,"then":["fries_sauce"]},{"id":"bacon","name":"Картопля Фрі з сирним соусом та беконом","price":39},{"id":"ramen","name":"МакШейкер Фрі зі смаком Рамен","price":10},{"id":"truffle","name":"МакШейкер Фрі зі смаком Сиру та Трюфеля","price":10},{"id":"pizza","name":"МакШейкер Фрі за смаком Піци","price":10,"off":true},{"id":"dips","name":"Картопляні Діпи","price":0,"off":true,"off_text":"доплата не відома"},{"id":"salad","name":"Мікс салат із овочами","price":0,"off":true}]},"fries_sauce":{"title":"Соус до картоплі","kind":"one","required":true,"choices":[{"id":"none","name":"Без соусу","desc":"без соусу","price":0},{"id":"cheese","name":"Соус сирний","price":24},{"id":"sweetsour","name":"Соус кисло-солодкий","price":24},{"id":"bbq","name":"Соус Барбекю","price":24},{"id":"ketchup","name":"Соус Кетчуп","price":24},{"id":"mayo","name":"Соус Майонез","price":24},{"id":"curry","name":"Соус Карі","price":24,"off":true},{"id":"mustard","name":"Соус Гірчичний","price":24},{"id":"cranberry","name":"Соус Журавлиновий","price":24},{"id":"habanero","name":"Соус Хабанеро","price":35},{"id":"dorblu","name":"Соус із сиром Дорблю","price":35},{"id":"dip","name":"Сирний діп","price":121}]},"drink":{"title":"Напій","kind":"one","required":true,"choices":[{"id":"cola","name":"Кока-Кола 500 мл","price":0,"then":["ice","straw"]},{"id":"zero","name":"Кока-Кола Зеро 500 мл","price":0,"off":true,"then":["ice","straw"]},{"id":"fanta","name":"Фанта 500 мл","price":0,"off":true,"then":["ice","straw"]},{"id":"sprite","name":"Спрайт 500 мл","price":0,"off":true,"then":["ice","straw"]},{"id":"water_g","name":"Вода газована 500 мл","price":0},{"id":"water","name":"Вода негазована 500 мл","price":0},{"id":"orange","name":"Апельсиновий сік 450 мл","price":0,"off":true,"off_text":"доплата не відома"},{"id":"ice_latte","name":"Айс Лате 295 мл","price":15,"then":["sugar","syr_hazel","syr_caramel","syr_brownie","cinnamon"]},{"id":"ice_americano","name":"Айс Американо 295 мл","price":15,"then":["sugar","syr_hazel","syr_caramel","syr_brownie","cinnamon"]},{"id":"latte","name":"Лате велике 295 мл","price":15,"then":["sugar","syr_hazel","syr_caramel","syr_brownie","cinnamon"]},{"id":"cappuccino","name":"Капучино велике 245 мл","price":15,"then":["sugar","syr_hazel","syr_caramel","syr_brownie","cinnamon"]},{"id":"americano_milk","name":"Американо з молоком велике 275 мл","price":15,"then":["sugar","syr_hazel","syr_caramel","syr_brownie","cinnamon"]},{"id":"flat_white","name":"Флет Вайт 155 мл","price":15,"then":["sugar","syr_hazel","syr_caramel","syr_brownie","cinnamon"]}]},"hm_drink":{"title":"Напій","kind":"one","required":true,"choices":[{"id":"water","name":"Вода негазована мала 250 мл","price":0},{"id":"water_g","name":"Вода газована мала 250 мл","price":0},{"id":"apple","name":"Сік яблучний 200 мл","price":0},{"id":"applepear","name":"Сік яблучно-грушевий 200 мл","price":0,"off":true},{"id":"tea_black","name":"Чай чорний 300 мл","price":0,"then":["sugar6","honey"]},{"id":"tea_green","name":"Чай зелений з цитрусовими 300 мл","price":0,"then":["sugar6","honey"]},{"id":"cocoa","name":"Какао мале 210 мл","price":0}]},"gift":{"title":"Іграшка або книга","kind":"one","required":true,"choices":[{"id":"t_sale","name":"Іграшка: розпродаж","price":0},{"id":"t1","name":"Іграшка 1","price":0},{"id":"t2","name":"Іграшка 2","price":0},{"id":"t3","name":"Іграшка 3","price":0},{"id":"t5","name":"Іграшка 5","price":0},{"id":"t6","name":"Іграшка 6","price":0},{"id":"b1","name":"Книга 1","price":0},{"id":"b2","name":"Книга 2","price":0},{"id":"b_sale","name":"Книга: розпродаж","price":0}]},"toy":{"title":"Іграшка","kind":"one","required":true,"choices":[{"id":"t_sale","name":"Розпродаж іграшок","price":0},{"id":"t1","name":"Іграшка 1","price":0},{"id":"t2","name":"Іграшка 2","price":0},{"id":"t3","name":"Іграшка 3","price":0},{"id":"t5","name":"Іграшка 5","price":0},{"id":"t6","name":"Іграшка 6","price":0}]},"book":{"title":"Книга","kind":"one","required":true,"choices":[{"id":"b1","name":"Книга 1","price":0},{"id":"b2","name":"Книга 2","price":0},{"id":"b_sale","name":"Книга розпродаж","price":0}]},"cold_size":{"title":"Розмір","kind":"one","required":true,"default":"s","choices":[{"id":"s","name":"Мала 250 мл","desc":"250 мл","price":0},{"id":"m","name":"Середня 400 мл","desc":"400 мл","price":17},{"id":"l","name":"Велика 500 мл","desc":"500 мл","price":24}]},"ice":{"title":"Лід","kind":"count","max":1,"default":1,"price":0,"none_text":"без льоду"},"straw":{"title":"Соломинка","kind":"count","max":1,"default":1,"price":0,"none_text":"без соломинки"},"sugar":{"title":"Цукор","label":"цукор","kind":"count","max":4,"default":0,"price":0},"sugar6":{"title":"Цукор","label":"цукор","kind":"count","max":6,"default":0,"price":0},"syr_hazel":{"title":"Сироп Лісовий Горіх","label":"сироп Лісовий Горіх","kind":"count","max":1,"default":0,"price":10},"syr_caramel":{"title":"Сироп Солона карамель","label":"сироп Солона карамель","kind":"count","max":1,"default":0,"price":10},"syr_brownie":{"title":"Сироп Брауні","label":"сироп Брауні","kind":"count","max":1,"default":0,"price":10},"cinnamon":{"title":"Кориця","label":"кориця","kind":"count","max":1,"default":0,"price":0},"honey":{"title":"Мед","label":"мед","kind":"count","max":6,"default":0,"price":20}}};
+</script>
+<script>
+(function () {
+'use strict';
+const tg = (window.Telegram && window.Telegram.WebApp) || null;
+try { if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } } catch (e) {}
+
+const groups = DATA.groups;
+const items = new Map(DATA.items.map(it => [it.i, it]));
+const money = n => n + ' грн';
+const MAX_QTY = 20;
+const STORE = 'uman_cart_v1', TTL = 3 * 3600 * 1000;
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = text;
+  return e;
+}
+const $ = id => document.getElementById(id);
+
+/* ---------- розрахунок: бот рахує так само ---------- */
+function countText(g, v) {
+  if (v === 0) return g.none_text || ('без ' + (g.label || g.title.toLowerCase()));
+  const label = g.label || g.title.toLowerCase();
+  return g.max === 1 ? label : label + ' ×' + v;
+}
+function fill(ids, sel) {
+  for (const gid of ids) {
+    const g = groups[gid];
+    if (g.kind === 'one') {
+      if (sel[gid] === undefined && g.default != null) sel[gid] = g.default;
+      const ch = g.choices.find(c => c.id === sel[gid]);
+      if (ch && ch.then) fill(ch.then, sel);
+    } else if (sel[gid] === undefined) sel[gid] = g.default || 0;
+  }
+}
+function calc(ids, sel) {
+  let extra = 0; const parts = [], missing = [];
+  (function walk(list) {
+    for (const gid of list) {
+      const g = groups[gid];
+      if (g.kind === 'one') {
+        const ch = g.choices.find(c => c.id === (sel[gid] === undefined ? g.default : sel[gid]));
+        if (!ch) { if (g.required) missing.push(g.title); continue; }
+        extra += ch.price || 0; parts.push(ch.desc || ch.name);
+        if (ch.then) walk(ch.then);
+      } else {
+        const d = g.default || 0, v = sel[gid] === undefined ? d : sel[gid];
+        extra += v * (g.price || 0);
+        if (v !== d) parts.push(countText(g, v));
+      }
+    }
+  })(ids);
+  return { extra, details: parts.join(', '), missing };
+}
+function activeSel(ids, sel) {
+  const out = {};
+  (function walk(list) {
+    for (const gid of list) {
+      const g = groups[gid];
+      if (g.kind === 'one') {
+        if (sel[gid] === undefined) continue;
+        out[gid] = sel[gid];
+        const ch = g.choices.find(c => c.id === sel[gid]);
+        if (ch && ch.then) walk(ch.then);
+      } else if (sel[gid] !== undefined && sel[gid] !== (g.default || 0)) out[gid] = sel[gid];
+    }
+  })(ids);
+  return out;
+}
+const stable = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
+const unitPrice = (item, sel) => item.p + calc(item.g, sel).extra;
+
+/* ---------- кошик ---------- */
+let cart = [];
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (saved && Date.now() - saved.ts < TTL) cart = saved.cart.filter(e => items.has(e.i));
+  } catch (e) {}
+}
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify({ ts: Date.now(), cart })); } catch (e) {}
+}
+const cartCount = () => cart.reduce((s, e) => s + e.q, 0);
+const cartSum = () => cart.reduce((s, e) => s + e.q * unitPrice(items.get(e.i), e.o), 0);
+function qtyOf(id) { return cart.filter(e => e.i === id).reduce((s, e) => s + e.q, 0); }
+
+function addEntry(entry) {
+  const key = stable(entry.o) + '|' + entry.n;
+  const same = cart.find(e => e.i === entry.i && stable(e.o) + '|' + e.n === key);
+  if (same) same.q = Math.min(MAX_QTY, same.q + entry.q); else cart.push(entry);
+  save(); refresh();
+}
+
+/* ---------- список ---------- */
+function buildList() {
+  const chips = $('chips'), list = $('list');
+  for (const cat of DATA.categories) {
+    const chip = el('button', 'chip', cat.name);
+    chip.dataset.cat = cat.id;
+    chip.onclick = () => $('cat-' + cat.id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    chips.append(chip);
+    const sec = el('section', 'cat'); sec.id = 'cat-' + cat.id;
+    sec.append(el('h2', null, cat.name));
+    for (const it of DATA.items.filter(x => x.c === cat.id)) sec.append(buildRow(it));
+    list.append(sec);
+  }
+  const first = chips.firstChild; if (first) first.classList.add('on');
+  const io = new IntersectionObserver(entries => {
+    for (const en of entries) if (en.isIntersecting) {
+      for (const c of chips.children) c.classList.toggle('on', c.dataset.cat === en.target.id.slice(4));
+      const on = chips.querySelector('.on');
+      if (on) chips.scrollTo({ left: on.offsetLeft - 16, behavior: 'smooth' });
+    }
+  }, { rootMargin: '-120px 0px -75% 0px' });
+  document.querySelectorAll('.cat').forEach(s => io.observe(s));
+}
+function buildRow(it) {
+  const row = el('div', 'row' + (it.a ? '' : ' off'));
+  row.dataset.item = it.i;
+  const nm = el('div', 'nm', it.n);
+  if (!it.a) nm.append(el('small', null, 'немає в наявності'));
+  row.append(nm, el('span', 'badge'), el('span', 'pr', money(it.p)));
+  row.querySelector('.badge').hidden = true;
+  if (it.a) {
+    row.style.cursor = 'pointer';
+    row.onclick = () => openSheet(it);
+    const sel = {}; fill(it.g, sel);
+    if (!calc(it.g, sel).missing.length) {
+      const plus = el('button', 'plus', '+'); plus.setAttribute('aria-label', 'Додати');
+      plus.onclick = ev => { ev.stopPropagation(); addEntry({ i: it.i, q: 1, o: activeSel(it.g, sel), n: '' }); toast('Додано: ' + it.n); };
+      row.append(plus);
+    }
+  }
+  return row;
+}
+function refresh() {
+  document.querySelectorAll('.row[data-item]').forEach(row => {
+    const q = qtyOf(row.dataset.item), b = row.querySelector('.badge');
+    b.hidden = !q; b.textContent = q ? '×' + q : '';
+  });
+  const bar = $('bar');
+  bar.hidden = !cart.length;
+  $('barBtn').textContent = 'Кошик · ' + cartCount() + ' · ' + money(cartSum());
+  document.querySelector('main').style.paddingBottom = cart.length ? '110px' : '40px';
+}
+
+/* ---------- вікно вибору ---------- */
+let S = null;
+function openSheet(item, existing, index) {
+  const sel = existing ? Object.assign({}, existing.o) : {};
+  fill(item.g, sel);
+  S = { item, sel, qty: existing ? existing.q : 1, note: existing ? existing.n : '', index: index === undefined ? null : index };
+  S.noteEl = el('textarea', 'note');
+  S.noteEl.rows = 2; S.noteEl.maxLength = 120;
+  S.noteEl.placeholder = 'Побажання, наприклад: без цибулі';
+  S.noteEl.value = S.note;
+  S.noteEl.oninput = () => { S.note = S.noteEl.value; };
+  $('sTitle').textContent = item.n;
+  renderSheet();
+  $('sheet').hidden = false; document.body.classList.add('lock');
+}
+function closeSheet() { S = null; $('sheet').hidden = true; if ($('cartLayer').hidden) document.body.classList.remove('lock'); }
+
+function renderSheet() {
+  const body = $('sBody'), top = body.scrollTop, { item, sel } = S;
+  const box = document.createDocumentFragment();
+  let prevCount = false;
+  (function draw(ids) {
+    for (const gid of ids) {
+      const g = groups[gid], sec = el('section', 'grp');
+      if (g.kind === 'one') {
+        prevCount = false;
+        sec.append(el('h3', null, g.title + (g.required ? '' : ' (за бажанням)')));
+        for (const ch of g.choices) {
+          const b = el('button', 'opt' + (sel[gid] === ch.id ? ' on' : '') + (ch.off ? ' off' : ''));
+          b.append(el('span', 'dot'));
+          const nm = el('span', 'nm', ch.name);
+          if (ch.off) nm.append(el('small', null, ch.off_text || 'немає в наявності'));
+          b.append(nm);
+          if (!ch.off && ch.price) b.append(el('span', 'pr', '+' + money(ch.price)));
+          if (!ch.off) b.onclick = () => { sel[gid] = ch.id; fill(item.g, sel); renderSheet(); };
+          sec.append(b);
+        }
+        box.append(sec);
+        const ch = g.choices.find(c => c.id === sel[gid]);
+        if (ch && ch.then) draw(ch.then);
+      } else {
+        const v = sel[gid] === undefined ? (g.default || 0) : sel[gid];
+        if (!prevCount) { const h = el('section', 'grp'); h.append(el('h3', null, 'Змінити')); box.append(h); prevCount = true; }
+        if (g.max === 1) {
+          const b = el('button', 'opt check' + (v ? ' on' : ''));
+          b.append(el('span', 'dot'), el('span', 'nm', g.title));
+          if (g.price) b.append(el('span', 'pr', '+' + money(g.price)));
+          b.onclick = () => { sel[gid] = v ? 0 : 1; renderSheet(); };
+          sec.style.marginTop = '0'; sec.append(b);
+        } else {
+          const r = el('div', 'opt');
+          r.append(el('span', 'nm', g.title));
+          if (g.price) r.append(el('span', 'pr', '+' + money(g.price)));
+          const st = el('div', 'stepper');
+          const minus = el('button', null, '−'), plus = el('button', null, '+');
+          minus.disabled = v <= 0; plus.disabled = v >= g.max;
+          minus.onclick = () => { sel[gid] = v - 1; renderSheet(); };
+          plus.onclick = () => { sel[gid] = v + 1; renderSheet(); };
+          st.append(minus, el('b', null, String(v)), plus);
+          r.append(st); sec.style.marginTop = '0'; sec.append(r);
+        }
+        box.append(sec);
+      }
+    }
+  })(item.g);
+  const noteSec = el('section', 'grp'); noteSec.append(el('h3', null, 'Побажання'), S.noteEl);
+  box.append(noteSec);
+  body.replaceChildren(box); body.scrollTop = top;
+
+  const c = calc(item.g, sel), total = (item.p + c.extra) * S.qty;
+  $('qVal').textContent = S.qty;
+  $('qMinus').disabled = S.qty <= 1; $('qPlus').disabled = S.qty >= MAX_QTY;
+  const add = $('sAdd');
+  add.disabled = c.missing.length > 0;
+  add.textContent = c.missing.length ? 'Оберіть: ' + c.missing[0].toLowerCase() : (S.index === null ? 'Додати · ' : 'Зберегти · ') + money(total);
+}
+$('qMinus').onclick = () => { if (S && S.qty > 1) { S.qty--; renderSheet(); } };
+$('qPlus').onclick = () => { if (S && S.qty < MAX_QTY) { S.qty++; renderSheet(); } };
+$('sClose').onclick = closeSheet;
+$('sheet').onclick = ev => { if (ev.target === $('sheet')) closeSheet(); };
+$('sAdd').onclick = () => {
+  if (!S || calc(S.item.g, S.sel).missing.length) return;
+  const entry = { i: S.item.i, q: S.qty, o: activeSel(S.item.g, S.sel), n: S.note.trim() };
+  if (S.index === null) addEntry(entry);
+  else { cart[S.index] = entry; save(); refresh(); renderCart(); }
+  closeSheet();
+};
+
+/* ---------- кошик: список і відправка ---------- */
+function openCart() { renderCart(); $('cartLayer').hidden = false; document.body.classList.add('lock'); }
+function closeCart() { $('cartLayer').hidden = true; if ($('sheet').hidden) document.body.classList.remove('lock'); }
+function renderCart() {
+  const body = $('cBody'), frag = document.createDocumentFragment();
+  let blocked = false;
+  cart.forEach((e, idx) => {
+    const it = items.get(e.i), c = calc(it.g, e.o);
+    const line = el('div', 'line'), top = el('div', 'top');
+    top.append(el('div', 'nm', e.q + ' × ' + it.n), el('div', null, money(e.q * (it.p + c.extra))));
+    line.append(top);
+    if (c.details) line.append(el('div', 'meta', c.details));
+    if (e.n) line.append(el('div', 'meta', 'Побажання: ' + e.n));
+    if (!it.a) { blocked = true; line.append(el('div', 'bad', 'Зараз немає в наявності, приберіть')); }
+    const acts = el('div', 'acts'), st = el('div', 'stepper');
+    const minus = el('button', null, '−'), plus = el('button', null, '+');
+    minus.disabled = e.q <= 1; plus.disabled = e.q >= MAX_QTY;
+    minus.onclick = () => { e.q--; save(); refresh(); renderCart(); };
+    plus.onclick = () => { e.q++; save(); refresh(); renderCart(); };
+    st.append(minus, el('b', null, String(e.q)), plus);
+    const edit = el('button', 'link', 'Змінити'), del = el('button', 'link', 'Прибрати');
+    edit.onclick = () => openSheet(it, e, idx);
+    del.onclick = () => { cart.splice(idx, 1); save(); refresh(); if (!cart.length) closeCart(); else renderCart(); };
+    acts.append(st, edit, del); line.append(acts); frag.append(line);
+  });
+  const tot = el('div', 'total'); tot.append(el('span', null, 'Їжа'), el('span', null, money(cartSum())));
+  frag.append(tot, el('div', 'hint', 'Доставку й сервісний збір бот порахує далі, коли ви вкажете адресу.'));
+  body.replaceChildren(frag);
+  $('cSend').disabled = blocked || !cart.length;
+  $('cSend').textContent = 'Оформити · ' + money(cartSum());
+}
+$('barBtn').onclick = openCart;
+$('cClose').onclick = closeCart;
+$('cClear').onclick = () => { cart = []; save(); refresh(); closeCart(); };
+$('cSend').onclick = () => {
+  if (!cart.length) return;
+  const payload = JSON.stringify({ v: 1, c: cart.map(e => ({ i: e.i, q: e.q, o: activeSel(items.get(e.i).g, e.o), n: e.n })) });
+  if (new TextEncoder().encode(payload).length > 3900) { toast('Забагато позицій для одного замовлення. Розділіть на два.'); return; }
+  window.__lastPayload = payload;
+  if (tg && tg.sendData) { try { tg.sendData(payload); } catch (e) { toast('Не вдалося передати замовлення. Відкрийте застосунок кнопкою «Замовити» внизу чату.'); } }
+  else toast('Відкрийте застосунок кнопкою «Замовити» в боті, інакше замовлення не передати.');
+};
+
+let toastTimer;
+function toast(text) {
+  const t = $('toast'); t.textContent = text; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2200);
+}
+window.app = { calc, fill, activeSel, items, groups, getCart: () => cart };
+
+load(); buildList(); refresh();
+})();
+</script>
+</body>
+</html>
